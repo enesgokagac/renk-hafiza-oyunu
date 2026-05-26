@@ -29,3 +29,34 @@
         transform: rotate(-90deg);
         transform-origin: left top;
         position: absolute;
+        top: 360px;
+        left: 0;
+        margin: 0;
+        cursor: pointer;
+      }
+      .vertical-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        cursor: grab;
+      }
+      .vertical-slider::-webkit-slider-thumb:active {
+        cursor: grabbing;
+      }
+      .vertical-slider::-moz-range-thumb {
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+        background: white;
+        border: none;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        cursor: grab;
+      }
+
+      
+      body.light-theme {
+        background-color: #eef2f7;
+        color: #0f172a;
