@@ -369,3 +369,35 @@
             class="hidden absolute bottom-5 left-6 right-6 text-center text-xs font-semibold text-white/90 bg-black/30 backdrop-blur-sm rounded-full py-1.5 px-4"
           ></div>
         </div>
+
+        
+        <div id="controls" class="hidden absolute inset-0 z-10">
+          <div class="flex h-full rounded-none overflow-hidden relative">
+            <div
+              class="w-12 h-full relative shrink-0"
+              style="
+                background: linear-gradient(
+                  to top,
+                  #ff0000 0%,
+                  #ffff00 17%,
+                  #00ff00 33%,
+                  #00ffff 50%,
+                  #0000ff 67%,
+                  #ff00ff 83%,
+                  #ff0000 100%
+                );
+              "
+            >
+              <input
+                type="range"
+                id="hue"
+                min="0"
+                max="360"
+                value="180"
+                aria-label="Renk Tonu"
+                class="vertical-slider"
+              />
+            </div>
+            <div
+              id="sat-bg"
+              class="w-12 h-full relative border-l border-black/20 shrink-0"
