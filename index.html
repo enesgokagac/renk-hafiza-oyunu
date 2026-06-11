@@ -401,3 +401,34 @@
             <div
               id="sat-bg"
               class="w-12 h-full relative border-l border-black/20 shrink-0"
+            >
+              <input
+                type="range"
+                id="sat"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Doygunluk"
+                class="vertical-slider"
+              />
+            </div>
+            <div
+              id="lit-bg"
+              class="w-12 h-full relative border-l border-black/20 shrink-0"
+            >
+              <input
+                type="range"
+                id="lit"
+                min="0"
+                max="100"
+                value="50"
+                aria-label="Parlaklık"
+                class="vertical-slider"
+              />
+            </div>
+            <div
+              id="preview-color"
+              class="flex-1 relative transition-colors duration-100 bg-slate-800/50"
+            >
+              <div
+                id="guess-status-badge"
