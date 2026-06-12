@@ -432,3 +432,34 @@
             >
               <div
                 id="guess-status-badge"
+                class="hidden absolute top-5 right-6 px-3 py-1 rounded-full bg-black/35 text-white text-xs font-semibold backdrop-blur-sm z-40"
+              ></div>
+
+              <div class="absolute bottom-6 right-7 flex items-center z-50">
+                <div
+                  id="round-counter"
+                  class="relative text-white/80 font-semibold tracking-widest text-sm mr-5 z-50 drop-shadow-md"
+                >
+                  1/4
+                </div>
+                <button
+                  id="submit-btn"
+                  class="bg-white text-slate-900 font-bold py-2.5 px-7 rounded-full shadow-xl hover:bg-slate-200 transition-colors duration-200 text-[14px] cursor-pointer"
+                >
+                  Tahmin Et
+                </button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div
+            id="waiting-opponent-overlay"
+            class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/65 backdrop-blur-md text-white p-6 text-center"
+          >
+            <div
+              id="waiting-guess-chip"
+              class="w-12 h-12 rounded-2xl border-2 border-white/70 shadow-lg mb-3"
+            ></div>
+            <div class="text-lg font-bold mb-1">Tahminin Gönderildi!</div>
+            <div
