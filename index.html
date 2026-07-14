@@ -866,3 +866,33 @@
           <button
             id="create-room-btn"
             class="w-full bg-[#5b51ef] hover:bg-[#4f46e5] text-white font-bold py-2.5 rounded-xl mb-2.5 transition-all text-sm cursor-pointer"
+          >
+            Çevrimiçi Oda Oluştur
+          </button>
+
+          <div class="flex gap-2 mb-2.5">
+            <input
+              type="text"
+              id="room-code-input"
+              maxlength="4"
+              placeholder="ODA KODU"
+              class="theme-input flex-1 min-w-0 bg-slate-900 border border-slate-600 text-white px-2.5 sm:px-3 py-2 rounded-xl text-center uppercase tracking-widest outline-none focus:border-indigo-500 text-xs font-bold"
+            />
+            <button
+              id="join-room-btn"
+              class="bg-[#303846] hover:bg-[#3d4654] text-white font-bold px-3.5 sm:px-5 py-2 rounded-xl transition-all text-xs cursor-pointer shrink-0"
+            >
+              Odaya Katıl
+            </button>
+          </div>
+
+          <button
+            id="local-2p-btn"
+            class="theme-input w-full border border-slate-600 hover:border-indigo-400 text-slate-200 font-semibold py-2 rounded-xl transition-all text-xs cursor-pointer"
+          >
+            Aynı Cihazda 2 Kişi Oyna (Sırayla)
+          </button>
+
+          <div
+            id="lobby-status"
+            class="min-h-[18px] mt-2 text-center text-[11px] font-medium text-amber-400"
