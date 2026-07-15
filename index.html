@@ -896,3 +896,33 @@
           <div
             id="lobby-status"
             class="min-h-[18px] mt-2 text-center text-[11px] font-medium text-amber-400"
+          ></div>
+        </div>
+      </div>
+
+      
+      <div
+        id="waiting-room-screen"
+        class="theme-modal-bg hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#14191E] p-6 rounded-3xl"
+      >
+        <div class="flex items-center justify-between gap-2 w-full max-w-sm mb-3">
+          <div class="min-w-0">
+            <h2 class="theme-text-main text-white text-xl font-bold leading-tight">
+              Oyun Odası
+            </h2>
+            <p
+              id="waiting-subtitle"
+              class="theme-text-muted text-slate-400 text-xs truncate"
+            >
+              Arkadaşının odaya katılması bekleniyor...
+            </p>
+          </div>
+          <span
+            id="transport-badge"
+            class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap shrink-0"
+            >P2P</span
+          >
+        </div>
+
+        <div
+          class="theme-surface bg-slate-800 border border-slate-700 rounded-2xl p-4 w-full max-w-sm flex items-center justify-between mb-3 shadow-lg"
