@@ -46,3 +46,18 @@ function readJsonBody(req) {
         req.destroy();
       }
     });
+    req.on("end", () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch (err) {
+        reject(err);
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function pushEvent(player, eventName, data) {
+  const frame = `event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`;
+  if (player.res && !player.res.writableEnded) {
+    player.res.write(frame);
