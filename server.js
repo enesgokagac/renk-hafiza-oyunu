@@ -61,3 +61,18 @@ function pushEvent(player, eventName, data) {
   const frame = `event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`;
   if (player.res && !player.res.writableEnded) {
     player.res.write(frame);
+  } else {
+    player.queue.push(frame);
+  }
+}
+
+function broadcastToOthers(room, senderId, eventName, data) {
+  for (const [id, player] of room.players.entries()) {
+    if (id !== senderId) {
+      pushEvent(player, eventName, data);
+    }
+  }
+}
+
+function removePlayer(code, playerId) {
+  const room = rooms.get(code);
