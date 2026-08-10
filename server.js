@@ -76,3 +76,18 @@ function broadcastToOthers(room, senderId, eventName, data) {
 
 function removePlayer(code, playerId) {
   const room = rooms.get(code);
+  if (!room) return;
+  const leaving = room.players.get(playerId);
+  if (!leaving) return;
+
+  room.players.delete(playerId);
+  broadcastToOthers(room, playerId, "peer_left", {
+    role: leaving.role,
+    name: leaving.name,
+  });
+
+  if (leaving.role === "host" || room.players.size === 0) {
+    for (const p of room.players.values()) {
+      if (p.res && !p.res.writableEnded) {
+        p.res.end();
+      }
