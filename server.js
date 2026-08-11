@@ -91,3 +91,18 @@ function removePlayer(code, playerId) {
       if (p.res && !p.res.writableEnded) {
         p.res.end();
       }
+    }
+    rooms.delete(code);
+  }
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms.entries()) {
+    if (now - room.createdAt > 60 * 60 * 1000) {
+      rooms.delete(code);
+    }
+  }
+}, 5 * 60 * 1000).unref();
+
+const server = http.createServer(async (req, res) => {
