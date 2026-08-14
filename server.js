@@ -106,3 +106,18 @@ setInterval(() => {
 }, 5 * 60 * 1000).unref();
 
 const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const pathname = url.pathname;
+
+  if (req.method === "GET" && pathname === "/api/health") {
+    return sendJson(res, 200, { ok: true, mode: "server" });
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/create") {
+    try {
+      const body = await readJsonBody(req);
+      const requested = String(body.code || "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
+      const code =
+        requested.length === 4 && !rooms.has(requested)
