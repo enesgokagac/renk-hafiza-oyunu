@@ -121,3 +121,18 @@ const server = http.createServer(async (req, res) => {
         .replace(/[^A-Z0-9]/g, "");
       const code =
         requested.length === 4 && !rooms.has(requested)
+          ? requested
+          : generateCode();
+      const playerId = crypto.randomUUID();
+      const name = String(body.name || "Oyuncu 1").trim().slice(0, 16) || "Oyuncu 1";
+      const totalRounds = [4, 6, 8].includes(Number(body.totalRounds))
+        ? Number(body.totalRounds)
+        : 4;
+      const memorizeSeconds = [3, 5].includes(Number(body.memorizeSeconds))
+        ? Number(body.memorizeSeconds)
+        : 5;
+
+      const room = {
+        code,
+        createdAt: Date.now(),
+        settings: { totalRounds, memorizeSeconds },
