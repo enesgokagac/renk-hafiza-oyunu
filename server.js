@@ -136,3 +136,18 @@ const server = http.createServer(async (req, res) => {
         code,
         createdAt: Date.now(),
         settings: { totalRounds, memorizeSeconds },
+        players: new Map(),
+      };
+      room.players.set(playerId, {
+        id: playerId,
+        role: "host",
+        name,
+        res: null,
+        queue: [],
+      });
+      rooms.set(code, room);
+      return sendJson(res, 200, { ok: true, code, playerId });
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Geçersiz istek." });
+    }
+  }
