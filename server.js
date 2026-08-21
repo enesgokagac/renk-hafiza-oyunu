@@ -151,3 +151,17 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 400, { ok: false, error: "Geçersiz istek." });
     }
   }
+
+  if (req.method === "POST" && pathname === "/api/room/join") {
+    try {
+      const body = await readJsonBody(req);
+      const code = String(body.code || "").toUpperCase().trim();
+      const name = String(body.name || "Oyuncu 2").trim().slice(0, 16) || "Oyuncu 2";
+
+      const room = rooms.get(code);
+      if (!room) {
+        return sendJson(res, 404, { ok: false, error: "Bu kodda bir oda bulunamadı." });
+      }
+      if (room.players.size >= 2) {
+        return sendJson(res, 409, { ok: false, error: "Bu oda şu an dolu (2/2)." });
+      }
