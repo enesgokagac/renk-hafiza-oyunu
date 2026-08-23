@@ -165,3 +165,19 @@ const server = http.createServer(async (req, res) => {
       if (room.players.size >= 2) {
         return sendJson(res, 409, { ok: false, error: "Bu oda şu an dolu (2/2)." });
       }
+
+      const host = Array.from(room.players.values()).find((p) => p.role === "host");
+      if (!host) {
+        return sendJson(res, 404, { ok: false, error: "Oda kurucusu ayrıldı." });
+      }
+
+      const playerId = crypto.randomUUID();
+      room.players.set(playerId, {
+        id: playerId,
+        role: "guest",
+        name,
+        res: null,
+        queue: [],
+      });
+
+      pushEvent(host, "peer_joined", { name, playerId });
