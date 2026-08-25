@@ -181,3 +181,18 @@ const server = http.createServer(async (req, res) => {
       });
 
       pushEvent(host, "peer_joined", { name, playerId });
+
+      return sendJson(res, 200, {
+        ok: true,
+        code,
+        playerId,
+        hostName: host.name,
+        settings: room.settings,
+      });
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Geçersiz istek." });
+    }
+  }
+
+  if (req.method === "GET" && pathname === "/api/room/events") {
+    const code = String(url.searchParams.get("code") || "").toUpperCase();
