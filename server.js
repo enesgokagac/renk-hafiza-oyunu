@@ -196,3 +196,18 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === "GET" && pathname === "/api/room/events") {
     const code = String(url.searchParams.get("code") || "").toUpperCase();
+    const playerId = String(url.searchParams.get("playerId") || "");
+    const room = rooms.get(code);
+    const player = room ? room.players.get(playerId) : null;
+
+    if (!room || !player) {
+      return sendJson(res, 404, { ok: false, error: "Oturum bulunamadı." });
+    }
+
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+    });
+
+    player.res = res;
