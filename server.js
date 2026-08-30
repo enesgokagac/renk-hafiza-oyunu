@@ -211,3 +211,18 @@ const server = http.createServer(async (req, res) => {
     });
 
     player.res = res;
+    res.write(`event: connected\ndata: ${JSON.stringify({ ok: true })}\n\n`);
+    while (player.queue.length > 0) {
+      res.write(player.queue.shift());
+    }
+
+    const ping = setInterval(() => {
+      if (!res.writableEnded) {
+        res.write(": ping\n\n");
+      }
+    }, 15000);
+
+    req.on("close", () => {
+      clearInterval(ping);
+      if (player.res === res) {
+        removePlayer(code, playerId);
