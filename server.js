@@ -226,3 +226,18 @@ const server = http.createServer(async (req, res) => {
       clearInterval(ping);
       if (player.res === res) {
         removePlayer(code, playerId);
+      }
+    });
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/send") {
+    try {
+      const body = await readJsonBody(req);
+      const code = String(body.code || "").toUpperCase();
+      const playerId = String(body.playerId || "");
+      const room = rooms.get(code);
+      if (!room || !room.players.has(playerId)) {
+        return sendJson(res, 404, { ok: false, error: "Oda bulunamadı." });
+      }
+      broadcastToOthers(room, playerId, "message", body.payload);
