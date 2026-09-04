@@ -241,3 +241,18 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 404, { ok: false, error: "Oda bulunamadı." });
       }
       broadcastToOthers(room, playerId, "message", body.payload);
+      return sendJson(res, 200, { ok: true });
+    } catch {
+      return sendJson(res, 400, { ok: false, error: "Geçersiz veri." });
+    }
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/leave") {
+    try {
+      const body = await readJsonBody(req);
+      const code = String(body.code || "").toUpperCase();
+      const playerId = String(body.playerId || "");
+      removePlayer(code, playerId);
+      return sendJson(res, 200, { ok: true });
+    } catch {
+      return sendJson(res, 400, { ok: false });
