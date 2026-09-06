@@ -256,3 +256,18 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     } catch {
       return sendJson(res, 400, { ok: false });
+    }
+  }
+
+  const safePath = pathname === "/" ? "/index.html" : pathname;
+  const resolved = path.resolve(ROOT_DIR, "." + safePath);
+  if (!resolved.startsWith(ROOT_DIR)) {
+    res.writeHead(403);
+    return res.end("Forbidden");
+  }
+
+  fs.readFile(resolved, (err, content) => {
+    if (err) {
+      res.writeHead(404);
+      return res.end("Not Found");
+    }
