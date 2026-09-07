@@ -271,3 +271,18 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(404);
       return res.end("Not Found");
     }
+    const ext = path.extname(resolved).toLowerCase();
+    res.writeHead(200, {
+      "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
+    });
+    res.end(content);
+  });
+});
+
+function getLanAddresses() {
+  const nets = os.networkInterfaces();
+  const ips = [];
+  for (const list of Object.values(nets)) {
+    for (const info of list || []) {
+      if (info.family === "IPv4" && !info.internal) {
+        ips.push(info.address);
