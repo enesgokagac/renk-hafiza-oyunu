@@ -286,3 +286,17 @@ function getLanAddresses() {
     for (const info of list || []) {
       if (info.family === "IPv4" && !info.internal) {
         ips.push(info.address);
+      }
+    }
+  }
+  return ips;
+}
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`\nRenk Hafıza Oyunu sunucusu çalışıyor:`);
+  console.log(`  Yerel: http://localhost:${PORT}`);
+  for (const ip of getLanAddresses()) {
+    console.log(`  Ağ (LAN): http://${ip}:${PORT}`);
+  }
+  console.log("");
+});
