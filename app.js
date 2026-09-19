@@ -112,3 +112,41 @@ const multiFinalTitle = document.getElementById("multi-final-title");
 const finalP1Name = document.getElementById("final-p1-name");
 const finalP1Avg = document.getElementById("final-p1-avg");
 const finalP1Wins = document.getElementById("final-p1-wins");
+const finalP2Name = document.getElementById("final-p2-name");
+const finalP2Avg = document.getElementById("final-p2-avg");
+const finalP2Wins = document.getElementById("final-p2-wins");
+const multiRoundsStrip = document.getElementById("multi-rounds-strip");
+const multiRematchBtn = document.getElementById("multi-rematch-btn");
+const multiHomeBtn = document.getElementById("multi-home-btn");
+
+const lobbyModal = document.getElementById("lobby-modal");
+const backToMenuBtn = document.getElementById("back-to-menu-btn");
+const playerNameInput = document.getElementById("player-name-input");
+const roundCountSelect = document.getElementById("round-count-select");
+const memorizeSecSelect = document.getElementById("memorize-sec-select");
+const createRoomBtn = document.getElementById("create-room-btn");
+const roomCodeInput = document.getElementById("room-code-input");
+const joinRoomBtn = document.getElementById("join-room-btn");
+const local2pBtn = document.getElementById("local-2p-btn");
+const lobbyStatus = document.getElementById("lobby-status");
+
+const waitingRoomScreen = document.getElementById("waiting-room-screen");
+const waitingSubtitle = document.getElementById("waiting-subtitle");
+const transportBadge = document.getElementById("transport-badge");
+const displayRoomCode = document.getElementById("display-room-code");
+const copyCodeBtn = document.getElementById("copy-code-btn");
+const copyLinkBtn = document.getElementById("copy-link-btn");
+const slotHostName = document.getElementById("slot-host-name");
+const slotGuestName = document.getElementById("slot-guest-name");
+const slotGuestDot = document.getElementById("slot-guest-dot");
+const hostStartMatchBtn = document.getElementById("host-start-match-btn");
+const cancelWaitingBtn = document.getElementById("cancel-waiting-btn");
+
+const howToModal = document.getElementById("how-to-modal");
+const closeHowBtn = document.getElementById("close-how-btn");
+const footerHowBtn = document.getElementById("footer-how-btn");
+
+function playTone(freq, duration = 0.08, type = "sine", volume = 0.08, delay = 0) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) {
