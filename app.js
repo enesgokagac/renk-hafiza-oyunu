@@ -150,3 +150,41 @@ function playTone(freq, duration = 0.08, type = "sine", volume = 0.08, delay = 0
   if (!soundEnabled) return;
   try {
     if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const start = audioCtx.currentTime + delay;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  } catch {
+
+  }
+}
+
+const sfx = {
+  click: () => playTone(520, 0.06, "triangle", 0.06),
+  tick: () => playTone(660, 0.05, "sine", 0.05),
+  submit: () => {
+    playTone(440, 0.08, "triangle", 0.07);
+    playTone(620, 0.1, "triangle", 0.07, 0.06);
+  },
+  good: () => {
+    playTone(523.25, 0.12, "sine", 0.08);
+    playTone(659.25, 0.12, "sine", 0.08, 0.08);
+    playTone(783.99, 0.18, "sine", 0.09, 0.16);
+  },
+  neutral: () => {
+    playTone(392, 0.12, "sine", 0.07);
