@@ -188,3 +188,40 @@ const sfx = {
   },
   neutral: () => {
     playTone(392, 0.12, "sine", 0.07);
+    playTone(440, 0.14, "sine", 0.06, 0.08);
+  },
+  win: () => {
+    playTone(523.25, 0.12, "triangle", 0.08, 0);
+    playTone(659.25, 0.12, "triangle", 0.08, 0.09);
+    playTone(783.99, 0.12, "triangle", 0.08, 0.18);
+    playTone(1046.5, 0.28, "triangle", 0.1, 0.27);
+  },
+};
+
+function applySoundUI() {
+  soundOnIcon.classList.toggle("hidden", !soundEnabled);
+  soundOffIcon.classList.toggle("hidden", soundEnabled);
+}
+
+function applyThemeUI() {
+  document.body.classList.toggle("light-theme", isLightTheme);
+  themeMoonIcon.classList.toggle("hidden", isLightTheme);
+  themeSunIcon.classList.toggle("hidden", !isLightTheme);
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  toastBanner.textContent = msg;
+  toastBanner.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastBanner.classList.add("hidden");
+  }, 2600);
+}
+
+function updateBestScoreBadge() {
+  const best = Number(localStorage.getItem(STORAGE_KEYS.BEST_SCORE) || 0);
+  if (best > 0) {
+    bestScoreBadge.textContent = `Rekor: %${best}`;
+    bestScoreBadge.classList.remove("hidden");
+  } else {
