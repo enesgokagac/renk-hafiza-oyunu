@@ -225,3 +225,39 @@ function updateBestScoreBadge() {
     bestScoreBadge.textContent = `Rekor: %${best}`;
     bestScoreBadge.classList.remove("hidden");
   } else {
+    bestScoreBadge.classList.add("hidden");
+  }
+}
+
+class MultiplayerTransport {
+  constructor() {
+    this.mode = null;
+    this.role = null;
+    this.code = "";
+    this.playerId = "";
+    this.eventSource = null;
+    this.peer = null;
+    this.conn = null;
+    this.bc = null;
+    this.peerConnected = false;
+
+    this.onPeerJoined = () => {};
+    this.onMessage = () => {};
+    this.onPeerLeft = () => {};
+    this.onError = () => {};
+  }
+
+  async checkServerAvailable() {
+    if (!location.protocol.startsWith("http")) return false;
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 700);
+      const res = await fetch("/api/health", { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) return false;
+      const data = await res.json();
+      return Boolean(data && data.ok);
+    } catch {
+      return false;
+    }
+  }
