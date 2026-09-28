@@ -261,3 +261,41 @@ class MultiplayerTransport {
       return false;
     }
   }
+
+  generateCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "";
+    for (let i = 0; i < 4; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+
+  async createRoom({ name, totalRounds, memorizeSeconds }) {
+    this.cleanup();
+    this.role = "host";
+
+    const hasServer = await this.checkServerAvailable();
+    if (hasServer) {
+      return this.#createServerRoom({ name, totalRounds, memorizeSeconds });
+    }
+    return this.#createP2PRoom({ name, totalRounds, memorizeSeconds });
+  }
+
+  async joinRoom({ code, name }) {
+    this.cleanup();
+    this.role = "guest";
+    const cleanCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+    const hasServer = await this.checkServerAvailable();
+    if (hasServer) {
+      return this.#joinServerRoom({ code: cleanCode, name });
+    }
+    return this.#joinP2PRoom({ code: cleanCode, name });
+  }
+
+  async #createServerRoom({ name, totalRounds, memorizeSeconds }) {
+    this.mode = "server";
+    const res = await fetch("/api/room/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
