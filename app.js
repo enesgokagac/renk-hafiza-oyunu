@@ -299,3 +299,40 @@ class MultiplayerTransport {
     const res = await fetch("/api/room/create", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, totalRounds, memorizeSeconds }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Oda oluşturulamadı.");
+    }
+    this.code = data.code;
+    this.playerId = data.playerId;
+    this.#openServerEvents();
+    return { code: this.code, transportLabel: "Yerel Sunucu" };
+  }
+
+  async #joinServerRoom({ code, name }) {
+    this.mode = "server";
+    const res = await fetch("/api/room/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, name }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "Odaya katılınamadı.");
+    }
+    this.code = data.code;
+    this.playerId = data.playerId;
+    this.peerConnected = true;
+    this.#openServerEvents();
+    return {
+      code: this.code,
+      hostName: data.hostName,
+      settings: data.settings,
+      transportLabel: "Yerel Sunucu",
+    };
+  }
+
+  #openServerEvents() {
+    const url = `/api/room/events?code=${encodeURIComponent(this.code)}&playerId=${encodeURIComponent(this.playerId)}`;
