@@ -336,3 +336,40 @@ class MultiplayerTransport {
 
   #openServerEvents() {
     const url = `/api/room/events?code=${encodeURIComponent(this.code)}&playerId=${encodeURIComponent(this.playerId)}`;
+    const es = new EventSource(url);
+    this.eventSource = es;
+
+    es.addEventListener("peer_joined", (e) => {
+      const info = JSON.parse(e.data);
+      this.peerConnected = true;
+      this.onPeerJoined(info.name || "Oyuncu 2");
+    });
+
+    es.addEventListener("message", (e) => {
+      const payload = JSON.parse(e.data);
+      this.onMessage(payload);
+    });
+
+    es.addEventListener("peer_left", () => {
+      this.peerConnected = false;
+      this.onPeerLeft();
+    });
+
+    es.onerror = () => {
+      if (this.eventSource === es && es.readyState === EventSource.CLOSED) {
+        this.onError("Sunucu bağlantısı kesildi.");
+      }
+    };
+  }
+
+  #peerIdFor(code) {
+    return `rh-oyun-2026-${code}`;
+  }
+
+  #createPeerInstance(id) {
+    if (typeof Peer === "undefined") {
+      return null;
+    }
+    return new Peer(id, {
+      config: {
+        iceServers: [
