@@ -373,3 +373,40 @@ class MultiplayerTransport {
     return new Peer(id, {
       config: {
         iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" },
+        ],
+      },
+    });
+  }
+
+  #createP2PRoom({ name, totalRounds, memorizeSeconds }, attempt = 0) {
+    return new Promise((resolve, reject) => {
+      const code = this.generateCode();
+      this.code = code;
+
+      if (typeof BroadcastChannel !== "undefined") {
+        const bc = new BroadcastChannel(`rh-oyun-bc-${code}`);
+        this.bc = bc;
+        bc.onmessage = (ev) => {
+          const msg = ev.data || {};
+          if (msg.from === "guest") {
+            if (msg.type === "BC_PING") {
+              bc.postMessage({ from: "host", type: "BC_PONG" });
+            } else if (msg.type === "BC_JOIN") {
+              if (this.peerConnected) {
+                bc.postMessage({ from: "host", type: "BC_FULL" });
+                return;
+              }
+              this.mode = "bc";
+              this.peerConnected = true;
+              bc.postMessage({
+                from: "host",
+                type: "BC_WELCOME",
+                hostName: name,
+                settings: { totalRounds, memorizeSeconds },
+              });
+              this.onPeerJoined(msg.name || "Oyuncu 2");
+            } else if (msg.type === "MSG" && this.mode === "bc") {
+              this.onMessage(msg.payload);
+            } else if (msg.type === "BC_LEAVE" && this.mode === "bc") {
