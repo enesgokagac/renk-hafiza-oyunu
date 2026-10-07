@@ -410,3 +410,40 @@ class MultiplayerTransport {
             } else if (msg.type === "MSG" && this.mode === "bc") {
               this.onMessage(msg.payload);
             } else if (msg.type === "BC_LEAVE" && this.mode === "bc") {
+              this.peerConnected = false;
+              this.onPeerLeft();
+            }
+          }
+        };
+      }
+
+      const peer = this.#createPeerInstance(this.#peerIdFor(code));
+      if (!peer) {
+        this.mode = "bc";
+        return resolve({ code, transportLabel: "Aynı Tarayıcı" });
+      }
+
+      this.peer = peer;
+      let settled = false;
+
+      const fallbackTimer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          this.mode = "bc";
+          resolve({ code, transportLabel: "Aynı Tarayıcı" });
+        }
+      }, 4500);
+
+      peer.on("open", () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(fallbackTimer);
+        this.mode = "peerjs";
+        resolve({ code, transportLabel: "Çevrimiçi P2P" });
+      });
+
+      peer.on("connection", (conn) => {
+        if (this.peerConnected) {
+          conn.on("open", () => {
+            conn.send({ type: "__ROOM_FULL__" });
+            setTimeout(() => conn.close(), 150);
