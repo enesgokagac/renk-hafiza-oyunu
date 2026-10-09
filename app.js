@@ -447,3 +447,40 @@ class MultiplayerTransport {
           conn.on("open", () => {
             conn.send({ type: "__ROOM_FULL__" });
             setTimeout(() => conn.close(), 150);
+          });
+          return;
+        }
+        this.mode = "peerjs";
+        this.conn = conn;
+        this.#wirePeerConnection(conn, { hostName: name, totalRounds, memorizeSeconds });
+      });
+
+      peer.on("error", (err) => {
+        if (err && err.type === "unavailable-id" && attempt < 3) {
+          clearTimeout(fallbackTimer);
+          this.cleanup();
+          this.#createP2PRoom({ name, totalRounds, memorizeSeconds }, attempt + 1)
+            .then(resolve)
+            .catch(reject);
+          return;
+        }
+        if (!settled) {
+          settled = true;
+          clearTimeout(fallbackTimer);
+          if (this.bc) {
+            this.mode = "bc";
+            resolve({ code, transportLabel: "Aynı Tarayıcı" });
+          } else {
+            reject(new Error("Çevrimiçi oda sunucusuna bağlanılamadı."));
+          }
+        }
+      });
+    });
+  }
+
+  #wirePeerConnection(conn, hostMeta) {
+    conn.on("open", () => {
+      if (this.role === "host") {
+        conn.send({
+          type: "__WELCOME__",
+          hostName: hostMeta.hostName,
