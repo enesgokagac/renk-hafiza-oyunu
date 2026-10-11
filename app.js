@@ -484,3 +484,39 @@ class MultiplayerTransport {
         conn.send({
           type: "__WELCOME__",
           hostName: hostMeta.hostName,
+          settings: {
+            totalRounds: hostMeta.totalRounds,
+            memorizeSeconds: hostMeta.memorizeSeconds,
+          },
+        });
+      }
+    });
+
+    conn.on("data", (data) => {
+      if (!data || typeof data !== "object") return;
+      if (data.type === "__GUEST_HELLO__" && this.role === "host") {
+        this.peerConnected = true;
+        this.onPeerJoined(data.name || "Oyuncu 2");
+        return;
+      }
+      if (data.type === "__MSG__") {
+        this.onMessage(data.payload);
+      }
+    });
+
+    conn.on("close", () => {
+      if (this.peerConnected) {
+        this.peerConnected = false;
+        this.onPeerLeft();
+      }
+    });
+  }
+
+  #joinP2PRoom({ code, name }) {
+    return new Promise((resolve, reject) => {
+      this.code = code;
+
+      if (typeof BroadcastChannel !== "undefined") {
+        const bc = new BroadcastChannel(`rh-oyun-bc-${code}`);
+        this.bc = bc;
+        let bcHandled = false;
