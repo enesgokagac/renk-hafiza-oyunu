@@ -520,3 +520,41 @@ class MultiplayerTransport {
         const bc = new BroadcastChannel(`rh-oyun-bc-${code}`);
         this.bc = bc;
         let bcHandled = false;
+
+        bc.onmessage = (ev) => {
+          const msg = ev.data || {};
+          if (msg.from !== "host") return;
+          if (msg.type === "BC_PONG" && !bcHandled) {
+            bcHandled = true;
+            bc.postMessage({ from: "guest", type: "BC_JOIN", name });
+          } else if (msg.type === "BC_FULL") {
+            this.cleanup();
+            reject(new Error("Bu oda şu an dolu (2/2)."));
+          } else if (msg.type === "BC_WELCOME") {
+            this.mode = "bc";
+            this.peerConnected = true;
+            resolve({
+              code,
+              hostName: msg.hostName,
+              settings: msg.settings,
+              transportLabel: "Aynı Tarayıcı",
+            });
+          } else if (msg.type === "MSG" && this.mode === "bc") {
+            this.onMessage(msg.payload);
+          } else if (msg.type === "BC_LEAVE" && this.mode === "bc") {
+            this.peerConnected = false;
+            this.onPeerLeft();
+          }
+        };
+
+        bc.postMessage({ from: "guest", type: "BC_PING" });
+
+        setTimeout(() => {
+          if (bcHandled) return;
+          this.#connectViaPeerJS({ code, name }).then(resolve).catch(reject);
+        }, 220);
+      } else {
+        this.#connectViaPeerJS({ code, name }).then(resolve).catch(reject);
+      }
+    });
+  }
