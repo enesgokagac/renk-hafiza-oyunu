@@ -558,3 +558,40 @@ class MultiplayerTransport {
       }
     });
   }
+
+  #connectViaPeerJS({ code, name }) {
+    return new Promise((resolve, reject) => {
+      const peer = this.#createPeerInstance();
+      if (!peer) {
+        return reject(new Error("Bağlantı kütüphanesi yüklenemedi."));
+      }
+      this.peer = peer;
+      let done = false;
+
+      const timeout = setTimeout(() => {
+        if (!done) {
+          done = true;
+          this.cleanup();
+          reject(
+            new Error(
+              "Odaya bağlanılamadı. Kodu kontrol et veya arkadaşının odada olduğundan emin ol."
+            )
+          );
+        }
+      }, 10000);
+
+      peer.on("open", () => {
+        const conn = peer.connect(this.#peerIdFor(code), { reliable: true });
+        this.conn = conn;
+
+        conn.on("data", (data) => {
+          if (!data || typeof data !== "object") return;
+          if (data.type === "__ROOM_FULL__") {
+            done = true;
+            clearTimeout(timeout);
+            this.cleanup();
+            reject(new Error("Bu oda şu an dolu (2/2)."));
+            return;
+          }
+          if (data.type === "__WELCOME__" && !done) {
+            done = true;
