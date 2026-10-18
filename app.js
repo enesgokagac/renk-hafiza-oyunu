@@ -595,3 +595,40 @@ class MultiplayerTransport {
           }
           if (data.type === "__WELCOME__" && !done) {
             done = true;
+            clearTimeout(timeout);
+            this.mode = "peerjs";
+            this.peerConnected = true;
+            conn.send({ type: "__GUEST_HELLO__", name });
+            resolve({
+              code,
+              hostName: data.hostName,
+              settings: data.settings,
+              transportLabel: "Çevrimiçi P2P",
+            });
+            return;
+          }
+          if (data.type === "__MSG__") {
+            this.onMessage(data.payload);
+          }
+        });
+
+        conn.on("close", () => {
+          if (this.peerConnected) {
+            this.peerConnected = false;
+            this.onPeerLeft();
+          }
+        });
+
+        conn.on("error", () => {
+          if (!done) {
+            done = true;
+            clearTimeout(timeout);
+            this.cleanup();
+            reject(new Error("Oda bulunamadı veya bağlantı reddedildi."));
+          }
+        });
+      });
+
+      peer.on("error", (err) => {
+        if (!done) {
+          done = true;
