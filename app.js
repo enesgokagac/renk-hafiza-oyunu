@@ -632,3 +632,40 @@ class MultiplayerTransport {
       peer.on("error", (err) => {
         if (!done) {
           done = true;
+          clearTimeout(timeout);
+          this.cleanup();
+          if (err && err.type === "peer-unavailable") {
+            reject(new Error("Bu kodda açık bir oda bulunamadı."));
+          } else {
+            reject(new Error("Bağlantı hatası oluştu."));
+          }
+        }
+      });
+    });
+  }
+
+  async send(payload) {
+    if (this.mode === "server" && this.code && this.playerId) {
+      await fetch("/api/room/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: this.code,
+          playerId: this.playerId,
+          payload,
+        }),
+      }).catch(() => {});
+      return;
+    }
+    if (this.mode === "peerjs" && this.conn && this.conn.open) {
+      this.conn.send({ type: "__MSG__", payload });
+      return;
+    }
+    if (this.mode === "bc" && this.bc) {
+      this.bc.postMessage({ from: this.role, type: "MSG", payload });
+    }
+  }
+
+  cleanup() {
+    if (this.mode === "server" && this.code && this.playerId) {
+      fetch("/api/room/leave", {
