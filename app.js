@@ -669,3 +669,40 @@ class MultiplayerTransport {
   cleanup() {
     if (this.mode === "server" && this.code && this.playerId) {
       fetch("/api/room/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: this.code, playerId: this.playerId }),
+      }).catch(() => {});
+    }
+    if (this.mode === "bc" && this.bc && this.peerConnected) {
+      try {
+        this.bc.postMessage({ from: this.role, type: "BC_LEAVE" });
+      } catch {}
+    }
+    if (this.eventSource) {
+      this.eventSource.close();
+      this.eventSource = null;
+    }
+    if (this.conn) {
+      try {
+        this.conn.close();
+      } catch {}
+      this.conn = null;
+    }
+    if (this.peer) {
+      try {
+        this.peer.destroy();
+      } catch {}
+      this.peer = null;
+    }
+    if (this.bc) {
+      try {
+        this.bc.close();
+      } catch {}
+      this.bc = null;
+    }
+    this.mode = null;
+    this.peerConnected = false;
+    this.code = "";
+    this.playerId = "";
+  }
