@@ -706,3 +706,40 @@ class MultiplayerTransport {
     this.code = "";
     this.playerId = "";
   }
+}
+
+const transport = new MultiplayerTransport();
+
+transport.onPeerJoined = (guestName) => {
+  oppName = guestName;
+  sfx.good();
+  slotGuestName.textContent = guestName;
+  slotGuestName.classList.remove("text-slate-400");
+  slotGuestDot.classList.remove("bg-amber-400", "animate-pulse");
+  slotGuestDot.classList.add("bg-emerald-400");
+  waitingSubtitle.textContent = `${guestName} odaya katıldı! Oyunu başlatabilirsin.`;
+  hostStartMatchBtn.disabled = false;
+  hostStartMatchBtn.textContent = "Oyunu Başlat";
+};
+
+transport.onPeerLeft = () => {
+  showToast(`${oppName} odadan ayrıldı.`);
+  if (!waitingRoomScreen.classList.contains("hidden")) {
+    if (myRole === "host") {
+      oppName = "Oyuncu 2";
+      slotGuestName.textContent = "Bekleniyor...";
+      slotGuestName.classList.add("text-slate-400");
+      slotGuestDot.classList.add("bg-amber-400", "animate-pulse");
+      slotGuestDot.classList.remove("bg-emerald-400");
+      waitingSubtitle.textContent = "Arkadaşının odaya katılması bekleniyor...";
+      hostStartMatchBtn.disabled = true;
+      hostStartMatchBtn.textContent = "Arkadaş Bekleniyor...";
+      return;
+    }
+  }
+  if (gameMode === "online2p") {
+    returnToMainMenu();
+  }
+};
+
+transport.onError = (msg) => {
