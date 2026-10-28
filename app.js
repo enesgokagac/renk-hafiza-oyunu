@@ -743,3 +743,40 @@ transport.onPeerLeft = () => {
 };
 
 transport.onError = (msg) => {
+  showToast(msg);
+  if (gameMode === "online2p") {
+    returnToMainMenu();
+  }
+};
+
+transport.onMessage = (msg) => {
+  if (!msg || !msg.type) return;
+
+  switch (msg.type) {
+    case "START_GAME": {
+      gameMode = "online2p";
+      totalRounds = msg.totalRounds || 4;
+      memorizeSeconds = msg.memorizeSeconds || 5;
+      targetColors = msg.targetColors || [];
+      if (myRole === "guest") {
+        oppName = msg.hostName || oppName;
+      }
+      startSynchronizedMatch();
+      break;
+    }
+    case "ROUND_GUESS": {
+      if (msg.round !== currentRound) return;
+      oppRoundGuess = { guessHex: msg.guessHex, score: msg.score };
+      if (myRoundGuess) {
+        revealOnlineRoundResult();
+      } else {
+        guessStatusBadge.textContent = `${oppName} tahminini yaptı ✓`;
+        guessStatusBadge.classList.remove("hidden");
+      }
+      break;
+    }
+    case "NEXT_READY": {
+      if (msg.round !== currentRound) return;
+      oppNextReady = true;
+      if (myNextReady) {
+        advanceOnlineRound();
