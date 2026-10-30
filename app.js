@@ -780,3 +780,40 @@ transport.onMessage = (msg) => {
       oppNextReady = true;
       if (myNextReady) {
         advanceOnlineRound();
+      } else {
+        multiNextBtnLabel.textContent = "Rakip Hazır (1/2) · İlerle";
+      }
+      break;
+    }
+    case "REMATCH_READY": {
+      oppRematchReady = true;
+      if (myRematchReady) {
+        if (myRole === "host") {
+          launchOnlineMatchAsHost();
+        }
+      } else {
+        multiRematchBtn.textContent = `Rakip Tekrar İstiyor · Kabul Et`;
+      }
+      break;
+    }
+  }
+};
+
+function hideAllScreens() {
+  clearInterval(countdownInterval);
+  [
+    introText,
+    modeSelector,
+    colorStage,
+    controls,
+    roundResultScreen,
+    resultScreen,
+    lobbyModal,
+    waitingRoomScreen,
+    howToModal,
+    waitingOpponentOverlay,
+  ].forEach((el) => el.classList.add("hidden"));
+}
+
+function returnToMainMenu() {
+  transport.cleanup();
