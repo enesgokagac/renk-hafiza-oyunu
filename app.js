@@ -817,3 +817,40 @@ function hideAllScreens() {
 
 function returnToMainMenu() {
   transport.cleanup();
+  gameMode = "solo";
+  hideAllScreens();
+  introText.classList.remove("hidden");
+  modeSelector.classList.remove("hidden");
+  updateBestScoreBadge();
+}
+
+brandHomeBtn.addEventListener("click", () => {
+  sfx.click();
+  returnToMainMenu();
+});
+navRenkBtn.addEventListener("click", () => {
+  sfx.click();
+  returnToMainMenu();
+});
+navHowBtn.addEventListener("click", () => {
+  sfx.click();
+  howToModal.classList.remove("hidden");
+});
+footerHowBtn.addEventListener("click", () => {
+  sfx.click();
+  howToModal.classList.remove("hidden");
+});
+closeHowBtn.addEventListener("click", () => {
+  sfx.click();
+  howToModal.classList.add("hidden");
+});
+
+soundToggleBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem(STORAGE_KEYS.SOUND, soundEnabled ? "on" : "off");
+  applySoundUI();
+  if (soundEnabled) sfx.click();
+});
+
+themeToggleBtn.addEventListener("click", () => {
+  sfx.click();
