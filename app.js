@@ -854,3 +854,40 @@ soundToggleBtn.addEventListener("click", () => {
 
 themeToggleBtn.addEventListener("click", () => {
   sfx.click();
+  isLightTheme = !isLightTheme;
+  localStorage.setItem(STORAGE_KEYS.THEME, isLightTheme ? "light" : "dark");
+  applyThemeUI();
+});
+
+startBtn.addEventListener("click", () => {
+  sfx.click();
+  startSoloGame();
+});
+restartBtn.addEventListener("click", () => {
+  sfx.click();
+  startSoloGame();
+});
+soloMenuBtn.addEventListener("click", () => {
+  sfx.click();
+  returnToMainMenu();
+});
+
+submitBtn.addEventListener("click", submitGuess);
+nextRoundBtn.addEventListener("click", () => {
+  sfx.click();
+  goToNextRound();
+});
+multiNextRoundBtn.addEventListener("click", handleMultiNextRound);
+
+[hueSlider, satSlider, litSlider].forEach((slider) => {
+  slider.addEventListener("input", updatePreview);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  if (
+    !controls.classList.contains("hidden") &&
+    waitingOpponentOverlay.classList.contains("hidden")
+  ) {
+    submitGuess();
+  } else if (!roundResultScreen.classList.contains("hidden")) {
