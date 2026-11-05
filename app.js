@@ -891,3 +891,40 @@ document.addEventListener("keydown", (e) => {
   ) {
     submitGuess();
   } else if (!roundResultScreen.classList.contains("hidden")) {
+    if (gameMode === "solo") {
+      sfx.click();
+      goToNextRound();
+    } else {
+      handleMultiNextRound();
+    }
+  }
+});
+
+multiplayerBtn.addEventListener("click", () => {
+  sfx.click();
+  lobbyStatus.textContent = "";
+  modeSelector.classList.add("hidden");
+  introText.classList.add("hidden");
+  lobbyModal.classList.remove("hidden");
+});
+
+backToMenuBtn.addEventListener("click", () => {
+  sfx.click();
+  returnToMainMenu();
+});
+
+playerNameInput.addEventListener("input", () => {
+  localStorage.setItem(STORAGE_KEYS.PLAYER_NAME, playerNameInput.value.trim());
+});
+
+roomCodeInput.addEventListener("input", () => {
+  roomCodeInput.value = roomCodeInput.value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+});
+
+createRoomBtn.addEventListener("click", async () => {
+  sfx.click();
+  myName = playerNameInput.value.trim() || "Oyuncu 1";
+  oppName = "Oyuncu 2";
+  myRole = "host";
