@@ -928,3 +928,40 @@ createRoomBtn.addEventListener("click", async () => {
   myName = playerNameInput.value.trim() || "Oyuncu 1";
   oppName = "Oyuncu 2";
   myRole = "host";
+  totalRounds = Number(roundCountSelect.value) || 4;
+  memorizeSeconds = Number(memorizeSecSelect.value) || 5;
+
+  lobbyStatus.textContent = "Oda oluşturuluyor...";
+  createRoomBtn.disabled = true;
+
+  try {
+    const info = await transport.createRoom({
+      name: myName,
+      totalRounds,
+      memorizeSeconds,
+    });
+    lobbyStatus.textContent = "";
+    openWaitingRoom({
+      code: info.code,
+      transportLabel: info.transportLabel,
+      isHost: true,
+    });
+  } catch (err) {
+    lobbyStatus.textContent = err.message || "Oda oluşturulamadı.";
+  } finally {
+    createRoomBtn.disabled = false;
+  }
+});
+
+joinRoomBtn.addEventListener("click", async () => {
+  sfx.click();
+  const code = roomCodeInput.value.trim().toUpperCase();
+  if (code.length !== 4) {
+    lobbyStatus.textContent = "Lütfen 4 haneli geçerli bir oda kodu gir.";
+    return;
+  }
+
+  myName = playerNameInput.value.trim() || "Oyuncu 2";
+  myRole = "guest";
+  lobbyStatus.textContent = `${code} odasına bağlanılıyor...`;
+  joinRoomBtn.disabled = true;
