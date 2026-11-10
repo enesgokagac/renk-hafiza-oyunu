@@ -965,3 +965,40 @@ joinRoomBtn.addEventListener("click", async () => {
   myRole = "guest";
   lobbyStatus.textContent = `${code} odasına bağlanılıyor...`;
   joinRoomBtn.disabled = true;
+
+  try {
+    const info = await transport.joinRoom({ code, name: myName });
+    oppName = info.hostName || "Oyuncu 1";
+    totalRounds = (info.settings && info.settings.totalRounds) || 4;
+    memorizeSeconds = (info.settings && info.settings.memorizeSeconds) || 5;
+    lobbyStatus.textContent = "";
+    openWaitingRoom({
+      code: info.code,
+      transportLabel: info.transportLabel,
+      isHost: false,
+    });
+  } catch (err) {
+    lobbyStatus.textContent = err.message || "Odaya katılınamadı.";
+  } finally {
+    joinRoomBtn.disabled = false;
+  }
+});
+
+local2pBtn.addEventListener("click", () => {
+  sfx.click();
+  gameMode = "local2p";
+  totalRounds = Number(roundCountSelect.value) || 4;
+  memorizeSeconds = Number(memorizeSecSelect.value) || 5;
+  myName = playerNameInput.value.trim() || "1. Oyuncu";
+  oppName = myName === "2. Oyuncu" ? "1. Oyuncu" : "2. Oyuncu";
+  if (myName === "Oyuncu 1") oppName = "Oyuncu 2";
+
+  targetColors = Array.from({ length: totalRounds }, () =>
+    chroma.random().hex()
+  );
+  startSynchronizedMatch();
+});
+
+function openWaitingRoom({ code, transportLabel, isHost }) {
+  hideAllScreens();
+  waitingRoomScreen.classList.remove("hidden");
