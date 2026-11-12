@@ -1002,3 +1002,39 @@ local2pBtn.addEventListener("click", () => {
 function openWaitingRoom({ code, transportLabel, isHost }) {
   hideAllScreens();
   waitingRoomScreen.classList.remove("hidden");
+  displayRoomCode.textContent = code;
+  transportBadge.textContent = transportLabel;
+
+  if (isHost) {
+    slotHostName.textContent = `${myName} (Sen)`;
+    slotGuestName.textContent = "Bekleniyor...";
+    slotGuestName.classList.add("text-slate-400");
+    slotGuestDot.classList.add("bg-amber-400", "animate-pulse");
+    slotGuestDot.classList.remove("bg-emerald-400");
+    waitingSubtitle.textContent = "Arkadaşının odaya katılması bekleniyor...";
+    hostStartMatchBtn.classList.remove("hidden");
+    hostStartMatchBtn.disabled = true;
+    hostStartMatchBtn.textContent = "Arkadaş Bekleniyor...";
+  } else {
+    slotHostName.textContent = oppName;
+    slotGuestName.textContent = `${myName} (Sen)`;
+    slotGuestName.classList.remove("text-slate-400");
+    slotGuestDot.classList.remove("bg-amber-400", "animate-pulse");
+    slotGuestDot.classList.add("bg-emerald-400");
+    waitingSubtitle.textContent =
+      "Odaya bağlandın! Kurucunun oyunu başlatması bekleniyor...";
+    hostStartMatchBtn.classList.remove("hidden");
+    hostStartMatchBtn.disabled = true;
+    hostStartMatchBtn.textContent = "Kurucu Bekleniyor...";
+  }
+}
+
+copyCodeBtn.addEventListener("click", async () => {
+  sfx.click();
+  try {
+    await navigator.clipboard.writeText(displayRoomCode.textContent.trim());
+    showToast("Oda kodu kopyalandı!");
+  } catch {
+    showToast(`Oda kodu: ${displayRoomCode.textContent.trim()}`);
+  }
+});
