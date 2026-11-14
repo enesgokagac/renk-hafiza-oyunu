@@ -1038,3 +1038,41 @@ copyCodeBtn.addEventListener("click", async () => {
     showToast(`Oda kodu: ${displayRoomCode.textContent.trim()}`);
   }
 });
+
+copyLinkBtn.addEventListener("click", async () => {
+  sfx.click();
+  const url = new URL(window.location.href);
+  url.searchParams.set("oda", displayRoomCode.textContent.trim());
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    showToast("Davet linki kopyalandı!");
+  } catch {
+    showToast("Link kopyalanamadı, oda kodunu paylaşabilirsin.");
+  }
+});
+
+hostStartMatchBtn.addEventListener("click", () => {
+  if (myRole !== "host" || !transport.peerConnected) return;
+  sfx.click();
+  launchOnlineMatchAsHost();
+});
+
+cancelWaitingBtn.addEventListener("click", () => {
+  sfx.click();
+  transport.cleanup();
+  waitingRoomScreen.classList.add("hidden");
+  lobbyModal.classList.remove("hidden");
+});
+
+multiRematchBtn.addEventListener("click", () => {
+  sfx.click();
+  if (gameMode === "local2p") {
+    targetColors = Array.from({ length: totalRounds }, () =>
+      chroma.random().hex()
+    );
+    startSynchronizedMatch();
+    return;
+  }
+  myRematchReady = true;
+  multiRematchBtn.disabled = true;
+  multiRematchBtn.textContent = "Rakip Bekleniyor... (1/2)";
