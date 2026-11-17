@@ -1076,3 +1076,40 @@ multiRematchBtn.addEventListener("click", () => {
   myRematchReady = true;
   multiRematchBtn.disabled = true;
   multiRematchBtn.textContent = "Rakip Bekleniyor... (1/2)";
+  transport.send({ type: "REMATCH_READY" });
+  if (oppRematchReady) {
+    if (myRole === "host") {
+      launchOnlineMatchAsHost();
+    } else {
+      multiRematchBtn.textContent = "Başlatılıyor...";
+    }
+  }
+});
+
+multiHomeBtn.addEventListener("click", () => {
+  sfx.click();
+  returnToMainMenu();
+});
+
+function launchOnlineMatchAsHost() {
+  gameMode = "online2p";
+  targetColors = Array.from({ length: totalRounds }, () =>
+    chroma.random().hex()
+  );
+  transport.send({
+    type: "START_GAME",
+    targetColors,
+    totalRounds,
+    memorizeSeconds,
+    hostName: myName,
+    guestName: oppName,
+  });
+  startSynchronizedMatch();
+}
+
+function startSoloGame() {
+  gameMode = "solo";
+  totalRounds = 4;
+  memorizeSeconds = 5;
+  currentRound = 1;
+  soloHistory = [];
