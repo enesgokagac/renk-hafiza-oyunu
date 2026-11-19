@@ -1113,3 +1113,39 @@ function startSoloGame() {
   memorizeSeconds = 5;
   currentRound = 1;
   soloHistory = [];
+  targetColors = Array.from({ length: totalRounds }, () =>
+    chroma.random().hex()
+  );
+
+  hideAllScreens();
+  playRound();
+}
+
+function startSynchronizedMatch() {
+  currentRound = 1;
+  myHistory = [];
+  oppHistory = [];
+  myRoundGuess = null;
+  oppRoundGuess = null;
+  myNextReady = false;
+  oppNextReady = false;
+  myRematchReady = false;
+  oppRematchReady = false;
+  multiRematchBtn.disabled = false;
+  multiRematchBtn.textContent = "Tekrar Oyna";
+
+  hideAllScreens();
+  playRound();
+}
+
+function playRound() {
+  controls.classList.add("hidden");
+  roundResultScreen.classList.add("hidden");
+  waitingOpponentOverlay.classList.add("hidden");
+  colorStage.classList.remove("hidden");
+
+  myRoundGuess = null;
+  oppRoundGuess = null;
+  myNextReady = false;
+  oppNextReady = false;
+  localTurn = 1;
