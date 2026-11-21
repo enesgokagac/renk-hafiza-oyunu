@@ -1149,3 +1149,41 @@ function playRound() {
   myNextReady = false;
   oppNextReady = false;
   localTurn = 1;
+
+  targetColor = targetColors[currentRound - 1] || chroma.random().hex();
+  colorDisplay.style.backgroundColor = targetColor;
+
+  roundCounter.innerText = `${currentRound}/${totalRounds}`;
+  stageRoundPill.textContent = `Tur ${currentRound}/${totalRounds}`;
+
+  if (gameMode === "solo") {
+    stageScorePill.classList.add("hidden");
+    stageBottomHint.classList.add("hidden");
+  } else {
+    const myAvg = calcAvg(myHistory.map((h) => h.score));
+    const oppAvg = calcAvg(oppHistory.map((h) => h.score));
+    stageScorePill.textContent =
+      myHistory.length > 0
+        ? `${myName}: %${myAvg} · ${oppName}: %${oppAvg}`
+        : `${myName} vs ${oppName}`;
+    stageScorePill.classList.remove("hidden");
+    if (gameMode === "local2p") {
+      stageBottomHint.textContent = "İkiniz de rengi aklınızda tutun!";
+      stageBottomHint.classList.remove("hidden");
+    } else {
+      stageBottomHint.classList.add("hidden");
+    }
+  }
+
+  let count = memorizeSeconds;
+  countdownText.innerText = count;
+
+  clearInterval(countdownInterval);
+  countdownInterval = setInterval(() => {
+    count--;
+    countdownText.innerText = count;
+    if (count > 0 && count <= 3) sfx.tick();
+    if (count <= 0) {
+      clearInterval(countdownInterval);
+      startGuessing();
+    }
