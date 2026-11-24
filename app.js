@@ -1187,3 +1187,40 @@ function playRound() {
       clearInterval(countdownInterval);
       startGuessing();
     }
+  }, 1000);
+}
+
+function startGuessing() {
+  colorStage.classList.add("hidden");
+  controls.classList.remove("hidden");
+  waitingOpponentOverlay.classList.add("hidden");
+
+  hueSlider.value = 180;
+  satSlider.value = 50;
+  litSlider.value = 50;
+
+  if (gameMode === "local2p") {
+    const turnName = localTurn === 1 ? myName : oppName;
+    guessStatusBadge.textContent = `Sıra: ${turnName}`;
+    guessStatusBadge.classList.remove("hidden");
+  } else if (gameMode === "online2p") {
+    if (oppRoundGuess) {
+      guessStatusBadge.textContent = `${oppName} tahminini yaptı ✓`;
+      guessStatusBadge.classList.remove("hidden");
+    } else {
+      guessStatusBadge.textContent = `${oppName} düşünüyor...`;
+      guessStatusBadge.classList.remove("hidden");
+    }
+  } else {
+    guessStatusBadge.classList.add("hidden");
+  }
+
+  updatePreview();
+}
+
+function updatePreview() {
+  const h = hueSlider.value;
+  const s = satSlider.value;
+  const l = litSlider.value;
+
+  const hex = chroma.hsl(h, s / 100, l / 100).hex();
