@@ -1224,3 +1224,40 @@ function updatePreview() {
   const l = litSlider.value;
 
   const hex = chroma.hsl(h, s / 100, l / 100).hex();
+  previewColor.style.backgroundColor = hex;
+
+  satBg.style.background = `linear-gradient(to top, hsl(${h}, 0%, ${l}%), hsl(${h}, 100%, ${l}%))`;
+  litBg.style.background = `linear-gradient(to top, #000000, hsl(${h}, ${s}%, 50%), #ffffff)`;
+}
+
+function evaluateGuess() {
+  const h = hueSlider.value;
+  const s = satSlider.value / 100;
+  const l = litSlider.value / 100;
+  const guessedColor = chroma.hsl(h, s, l).hex();
+  const distance = chroma.distance(targetColor, guessedColor, "lab");
+  const roundScore = Math.max(0, Math.round(100 - distance));
+  return { guessHex: guessedColor, score: roundScore };
+}
+
+function submitGuess() {
+  sfx.submit();
+  const { guessHex, score } = evaluateGuess();
+
+  if (gameMode === "solo") {
+    soloHistory.push({ targetHex: targetColor, guessHex, score });
+    controls.classList.add("hidden");
+    showSoloRoundResult(guessHex, targetColor, score);
+    return;
+  }
+
+  if (gameMode === "local2p") {
+    if (localTurn === 1) {
+      myRoundGuess = { guessHex, score };
+      localTurn = 2;
+      startGuessing();
+    } else {
+      oppRoundGuess = { guessHex, score };
+      controls.classList.add("hidden");
+      myHistory.push({ targetHex: targetColor, ...myRoundGuess });
+      oppHistory.push({ targetHex: targetColor, ...oppRoundGuess });
