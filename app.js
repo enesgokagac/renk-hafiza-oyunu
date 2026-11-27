@@ -1261,3 +1261,40 @@ function submitGuess() {
       controls.classList.add("hidden");
       myHistory.push({ targetHex: targetColor, ...myRoundGuess });
       oppHistory.push({ targetHex: targetColor, ...oppRoundGuess });
+      showMultiRoundResult();
+    }
+    return;
+  }
+
+  if (gameMode === "online2p") {
+    if (myRoundGuess) return;
+    myRoundGuess = { guessHex, score };
+    transport.send({
+      type: "ROUND_GUESS",
+      round: currentRound,
+      guessHex,
+      score,
+    });
+
+    if (oppRoundGuess) {
+      revealOnlineRoundResult();
+    } else {
+      waitingGuessChip.style.backgroundColor = guessHex;
+      waitingOpponentText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-[#5b51ef] animate-ping"></span><span>${oppName} bekleniyor...</span>`;
+      waitingOpponentOverlay.classList.remove("hidden");
+    }
+  }
+}
+
+function revealOnlineRoundResult() {
+  waitingOpponentOverlay.classList.add("hidden");
+  controls.classList.add("hidden");
+  myHistory.push({ targetHex: targetColor, ...myRoundGuess });
+  oppHistory.push({ targetHex: targetColor, ...oppRoundGuess });
+  showMultiRoundResult();
+}
+
+function showSoloRoundResult(guessHex, targetHex, score) {
+  roundResultScreen.classList.remove("hidden");
+  soloRoundResult.classList.remove("hidden");
+  multiRoundResult.classList.add("hidden");
