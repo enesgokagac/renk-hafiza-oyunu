@@ -1298,3 +1298,40 @@ function showSoloRoundResult(guessHex, targetHex, score) {
   roundResultScreen.classList.remove("hidden");
   soloRoundResult.classList.remove("hidden");
   multiRoundResult.classList.add("hidden");
+
+  roundGuessBg.style.backgroundColor = guessHex;
+  roundOriginalBg.style.backgroundColor = targetHex;
+
+  resultRoundCounter.innerText = `${currentRound}/${totalRounds}`;
+  roundScoreText.innerText = `%${score}`;
+  guessHexText.innerText = guessHex.toUpperCase();
+  originalHexText.innerText = targetHex.toUpperCase();
+
+  if (score >= 95) {
+    roundFeedbackText.innerText = "Mükemmel Tahmin!";
+    sfx.good();
+  } else if (score >= 80) {
+    roundFeedbackText.innerText = "Çok Yaklaştınız!";
+    sfx.good();
+  } else if (score >= 50) {
+    roundFeedbackText.innerText = "Biraz Daha Çaba...";
+    sfx.neutral();
+  } else {
+    roundFeedbackText.innerText = "Oldukça Uzak Kaldınız.";
+    sfx.neutral();
+  }
+
+  const guessLum = chroma(guessHex).luminance();
+  const targetLum = chroma(targetHex).luminance();
+
+  roundGuessBg.className =
+    guessLum > 0.4
+      ? "flex-1 relative p-6 text-slate-900 transition-colors duration-300"
+      : "flex-1 relative p-6 text-slate-100 transition-colors duration-300";
+  roundOriginalBg.className =
+    targetLum > 0.4
+      ? "flex-1 relative p-6 text-slate-900 transition-colors duration-300"
+      : "flex-1 relative p-6 text-slate-100 transition-colors duration-300";
+}
+
+function showMultiRoundResult() {
