@@ -1335,3 +1335,40 @@ function showSoloRoundResult(guessHex, targetHex, score) {
 }
 
 function showMultiRoundResult() {
+  roundResultScreen.classList.remove("hidden");
+  soloRoundResult.classList.add("hidden");
+  multiRoundResult.classList.remove("hidden");
+
+  const p1 = myRoundGuess;
+  const p2 = oppRoundGuess;
+
+  p1ResultCol.style.backgroundColor = p1.guessHex;
+  p2ResultCol.style.backgroundColor = p2.guessHex;
+  multiOriginalBg.style.backgroundColor = targetColor;
+
+  p1ResultName.textContent = gameMode === "online2p" ? `${myName} (Sen)` : myName;
+  p2ResultName.textContent = oppName;
+  p1ResultHex.textContent = p1.guessHex.toUpperCase();
+  p2ResultHex.textContent = p2.guessHex.toUpperCase();
+  p1ResultScore.textContent = `%${p1.score}`;
+  p2ResultScore.textContent = `%${p2.score}`;
+
+  multiResultRoundCounter.textContent = `${currentRound}/${totalRounds}`;
+  multiOriginalHex.textContent = targetColor.toUpperCase();
+
+  p1ResultBadge.classList.add("hidden");
+  p2ResultBadge.classList.add("hidden");
+
+  if (p1.score > p2.score) {
+    p1ResultBadge.classList.remove("hidden");
+    multiRoundWinnerText.textContent =
+      gameMode === "online2p"
+        ? "Bu turu Sen kazandın!"
+        : `Bu turu ${myName} kazandı!`;
+    sfx.good();
+  } else if (p2.score > p1.score) {
+    p2ResultBadge.classList.remove("hidden");
+    multiRoundWinnerText.textContent = `Bu turu ${oppName} kazandı!`;
+    sfx.neutral();
+  } else {
+    multiRoundWinnerText.textContent = "Bu tur berabere!";
