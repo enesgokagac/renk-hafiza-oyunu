@@ -1372,3 +1372,39 @@ function showMultiRoundResult() {
     sfx.neutral();
   } else {
     multiRoundWinnerText.textContent = "Bu tur berabere!";
+    sfx.neutral();
+  }
+
+  const lum1 = chroma(p1.guessHex).luminance();
+  const lum2 = chroma(p2.guessHex).luminance();
+  const lumT = chroma(targetColor).luminance();
+
+  p1ResultCol.className = `flex-1 relative p-5 flex flex-col justify-between transition-colors duration-300 border-r border-black/15 ${
+    lum1 > 0.4 ? "text-slate-900" : "text-slate-100"
+  }`;
+  p2ResultCol.className = `flex-1 relative p-5 flex flex-col justify-between transition-colors duration-300 ${
+    lum2 > 0.4 ? "text-slate-900" : "text-slate-100"
+  }`;
+  multiOriginalBg.className = `flex-1 relative p-5 flex items-end justify-between transition-colors duration-300 border-t border-black/15 ${
+    lumT > 0.4 ? "text-slate-900" : "text-slate-100"
+  }`;
+
+  multiNextRoundBtn.disabled = false;
+  const finalStepLabel =
+    currentRound >= totalRounds ? "Sonucu Gör" : "Sonraki Tur";
+  if (gameMode === "online2p" && oppNextReady) {
+    multiNextBtnLabel.textContent = `Rakip Hazır (1/2) · ${finalStepLabel}`;
+  } else {
+    multiNextBtnLabel.textContent = finalStepLabel;
+  }
+}
+
+function handleMultiNextRound() {
+  sfx.click();
+  if (gameMode === "local2p") {
+    goToNextRound();
+    return;
+  }
+  if (myNextReady) return;
+  myNextReady = true;
+  transport.send({ type: "NEXT_READY", round: currentRound });
