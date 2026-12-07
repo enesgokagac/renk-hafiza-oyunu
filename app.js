@@ -1408,3 +1408,40 @@ function handleMultiNextRound() {
   if (myNextReady) return;
   myNextReady = true;
   transport.send({ type: "NEXT_READY", round: currentRound });
+
+  if (oppNextReady) {
+    advanceOnlineRound();
+  } else {
+    multiNextRoundBtn.disabled = true;
+    multiNextBtnLabel.textContent = "Rakip Bekleniyor (1/2)";
+  }
+}
+
+function advanceOnlineRound() {
+  multiNextRoundBtn.disabled = false;
+  goToNextRound();
+}
+
+function goToNextRound() {
+  roundResultScreen.classList.add("hidden");
+  if (currentRound < totalRounds) {
+    currentRound++;
+    playRound();
+  } else {
+    endGame();
+  }
+}
+
+function calcAvg(arr) {
+  if (!arr.length) return 0;
+  return Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+}
+
+function endGame() {
+  controls.classList.add("hidden");
+  roundResultScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  if (gameMode === "solo") {
+    soloFinalResult.classList.remove("hidden");
+    multiFinalResult.classList.add("hidden");
