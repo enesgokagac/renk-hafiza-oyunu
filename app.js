@@ -1445,3 +1445,41 @@ function endGame() {
   if (gameMode === "solo") {
     soloFinalResult.classList.remove("hidden");
     multiFinalResult.classList.add("hidden");
+
+    const avgScore = calcAvg(soloHistory.map((h) => h.score));
+    scoreText.innerText = `%${avgScore}`;
+
+    const prevBest = Number(localStorage.getItem(STORAGE_KEYS.BEST_SCORE) || 0);
+    if (avgScore > prevBest) {
+      localStorage.setItem(STORAGE_KEYS.BEST_SCORE, String(avgScore));
+      newRecordPill.classList.remove("hidden");
+      sfx.win();
+    } else {
+      newRecordPill.classList.add("hidden");
+    }
+
+    soloRoundsStrip.innerHTML = "";
+    soloHistory.forEach((item, idx) => {
+      const chip = document.createElement("div");
+      chip.className =
+        "flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/25 text-[11px] font-semibold";
+      chip.innerHTML = `
+        <span class="w-3 h-3 rounded-full border border-white/40" style="background:${item.targetHex}" title="Hedef ${item.targetHex}"></span>
+        <span class="w-3 h-3 rounded-full border border-white/40" style="background:${item.guessHex}" title="Tahmin ${item.guessHex}"></span>
+        <span>T${idx + 1}: %${item.score}</span>
+      `;
+      soloRoundsStrip.appendChild(chip);
+    });
+    return;
+  }
+
+  soloFinalResult.classList.add("hidden");
+  multiFinalResult.classList.remove("hidden");
+
+  const p1Avg = calcAvg(myHistory.map((h) => h.score));
+  const p2Avg = calcAvg(oppHistory.map((h) => h.score));
+  let p1Wins = 0;
+  let p2Wins = 0;
+  for (let i = 0; i < myHistory.length; i++) {
+    if (myHistory[i].score > oppHistory[i].score) p1Wins++;
+    else if (oppHistory[i].score > myHistory[i].score) p2Wins++;
