@@ -1483,3 +1483,40 @@ function endGame() {
   for (let i = 0; i < myHistory.length; i++) {
     if (myHistory[i].score > oppHistory[i].score) p1Wins++;
     else if (oppHistory[i].score > myHistory[i].score) p2Wins++;
+  }
+
+  finalP1Name.textContent = gameMode === "online2p" ? `${myName} (Sen)` : myName;
+  finalP2Name.textContent = oppName;
+  finalP1Avg.textContent = `%${p1Avg}`;
+  finalP2Avg.textContent = `%${p2Avg}`;
+  finalP1Wins.textContent = `${p1Wins} tur kazandı`;
+  finalP2Wins.textContent = `${p2Wins} tur kazandı`;
+
+  if (p1Avg > p2Avg) {
+    multiFinalTitle.textContent =
+      gameMode === "online2p" ? "Kazandın! 🏆" : `${myName} Kazandı! 🏆`;
+    sfx.win();
+  } else if (p2Avg > p1Avg) {
+    multiFinalTitle.textContent = `${oppName} Kazandı! 🏆`;
+    sfx.neutral();
+  } else if (p1Wins > p2Wins) {
+    multiFinalTitle.textContent =
+      gameMode === "online2p" ? "Kazandın! 🏆" : `${myName} Kazandı! 🏆`;
+    sfx.win();
+  } else if (p2Wins > p1Wins) {
+    multiFinalTitle.textContent = `${oppName} Kazandı! 🏆`;
+    sfx.neutral();
+  } else {
+    multiFinalTitle.textContent = "Berabere! 🤝";
+    sfx.good();
+  }
+
+  multiRoundsStrip.innerHTML = "";
+  myHistory.forEach((item, idx) => {
+    const oppItem = oppHistory[idx];
+    const chip = document.createElement("div");
+    chip.className =
+      "flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/25 text-[11px] font-semibold";
+    chip.innerHTML = `
+      <span class="w-3 h-3 rounded-full border border-white/40" style="background:${item.targetHex}"></span>
+      <span>${item.score} - ${oppItem ? oppItem.score : 0}</span>
