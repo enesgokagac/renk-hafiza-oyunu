@@ -1520,3 +1520,39 @@ function endGame() {
     chip.innerHTML = `
       <span class="w-3 h-3 rounded-full border border-white/40" style="background:${item.targetHex}"></span>
       <span>${item.score} - ${oppItem ? oppItem.score : 0}</span>
+    `;
+    multiRoundsStrip.appendChild(chip);
+  });
+
+  if (gameMode === "online2p" && oppRematchReady) {
+    multiRematchBtn.textContent = "Rakip Tekrar İstiyor · Kabul Et";
+  } else {
+    multiRematchBtn.textContent = "Tekrar Oyna";
+  }
+  multiRematchBtn.disabled = false;
+}
+
+function init() {
+  const savedName = localStorage.getItem(STORAGE_KEYS.PLAYER_NAME);
+  if (savedName) {
+    playerNameInput.value = savedName;
+  }
+  applySoundUI();
+  applyThemeUI();
+  updateBestScoreBadge();
+
+  const params = new URLSearchParams(window.location.search);
+  const inviteCode = (params.get("oda") || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 4);
+  if (inviteCode.length === 4) {
+    introText.classList.add("hidden");
+    modeSelector.classList.add("hidden");
+    lobbyModal.classList.remove("hidden");
+    roomCodeInput.value = inviteCode;
+    lobbyStatus.textContent = `Davet kodu (${inviteCode}) hazır. "Odaya Katıl"a tıkla!`;
+  }
+}
+
+init();
